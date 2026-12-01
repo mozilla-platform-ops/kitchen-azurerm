@@ -726,6 +726,23 @@ driver:
 With `use_ephemeral_osdisk: true`, the driver sets the eviction policy to
 `Delete`. Existing Spot configuration uses the same option names and defaults.
 
+### Windows configuration
+
+Set `windows_configuration` to add settings to the ARM
+`osProfile.windowsConfiguration` block of WinRM instances. When it is empty,
+Azure uses the image defaults. For example, the Windows Server Azure Edition
+images default to `patchMode: AutomaticByPlatform`. In that mode, the Azure VM
+agent runs patch assessments, and those can start Windows Update.
+
+```yaml
+driver:
+  name: azurerm
+  windows_configuration:
+    enableAutomaticUpdates: false
+    patchSettings:
+      patchMode: Manual
+```
+
 ## Finding an image URN
 
 An `image_urn` has four parts — `Publisher:Offer:Sku:Version`. All four must be

@@ -690,6 +690,26 @@ RSpec.describe Kitchen::Driver::Azurerm, "deployment template rendering" do
         expect(driver.template_for_transport_name).to be_a_valid_arm_template
       end
 
+      it "leaves patch settings to the image default" do
+        expect(os_profile["windowsConfiguration"]).not_to have_key("patchSettings")
+        expect(os_profile["windowsConfiguration"]).not_to have_key("enableAutomaticUpdates")
+      end
+
+      context "with windows_configuration set" do
+        let(:config) { { windows_configuration: { enableAutomaticUpdates: false, patchSettings: { patchMode: "Manual" } } } }
+
+        it "adds the settings to the windows configuration" do
+          windows = os_profile["windowsConfiguration"]
+          expect(windows["enableAutomaticUpdates"]).to be(false)
+          expect(windows["patchSettings"]).to eq("patchMode" => "Manual")
+        end
+
+        it "keeps the unattend content" do
+          content = os_profile["windowsConfiguration"]["additionalUnattendContent"]
+          expect(content.map { |entry| entry["settingName"] }).to contain_exactly("FirstLogonCommands", "AutoLogon")
+        end
+      end
+
       context "on Nano Server, which has no WinRM bootstrap" do
         let(:platform_name) { "windows-nano" }
 

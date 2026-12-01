@@ -257,6 +257,14 @@ module Kitchen
         -1
       end
 
+      # Extra ARM +osProfile.windowsConfiguration+ settings for WinRM
+      # instances, for example
+      # +{ enableAutomaticUpdates: false, patchSettings: { patchMode: "Manual" } }+.
+      # When empty, Azure uses the image defaults.
+      default_config(:windows_configuration) do |_config|
+        {}
+      end
+
       # Resource id of an existing network security group to attach to the NIC.
       # When empty, and a public IP is being created, one is generated with rules
       # for the transport in use.
@@ -694,7 +702,7 @@ module Kitchen
           encoded_command = Base64.strict_encode64(custom_data_script_windows)
           virtual_machine_resources(template).each do |resource|
             resource["properties"]["osProfile"]["customData"] = encoded_command
-            resource["properties"]["osProfile"]["windowsConfiguration"] = windows_unattend_content
+            resource["properties"]["osProfile"]["windowsConfiguration"] = windows_configuration
           end
         end
 
@@ -1252,6 +1260,15 @@ module Kitchen
             },
           ],
         }
+      end
+
+      # The ARM +windowsConfiguration+ block: the unattend content plus the
+      # +windows_configuration+ setting.
+      #
+      # @return [Hash]
+      def windows_configuration
+        extra = (config[:windows_configuration] || {}).to_h.transform_keys(&:to_s)
+        windows_unattend_content.transform_keys(&:to_s).merge(extra)
       end
 
       # Renders the virtual machine ARM template for the current configuration.
